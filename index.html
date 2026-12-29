@@ -1,0 +1,401 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRONET Yönetim Sistemi</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:#fff;font-family:Arial,sans-serif}
+header{background:#1d293b;padding:15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.logo{font-size:27px;font-weight:bold;letter-spacing:3px;color:#ff493f}
+main{max-width:850px;margin:auto;padding:14px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}
+button{border:0;border-radius:8px;padding:12px;background:#ed4039;color:white;font-weight:bold;cursor:pointer}
+.secondary{background:#34445c}
+.danger{background:#9e3030}
+input,select{width:100%;padding:12px;margin:7px 0 13px;background:#101827;color:white;border:1px solid #40516b;border-radius:8px;font-size:15px}
+label{font-size:14px;color:#d4dbea}
+.panel,.card,.item{background:#1d293b;border:1px solid #34445c;padding:15px;border-radius:12px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.number{font-size:25px;font-weight:bold;margin-top:8px}
+.small{font-size:12px;color:#aab6c8}
+.hidden{display:none!important}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.item button{margin:3px}
+.good{color:#72df9b}.bad{color:#ff8585}
+.full{width:100%}
+h2,h3{margin-top:5px}
+#login{max-width:430px;margin:35px auto;padding:22px}
+</style>
+</head>
+<body>
+
+<div id="login" class="panel">
+ <div class="logo" style="text-align:center">PRONET</div>
+ <h2 style="text-align:center">Yönetim Sistemi</h2>
+ <p class="small" style="text-align:center">Personel · Stok · Sevk · Montaj</p>
+ <div id="firstInfo" class="small"></div>
+ <label>Ad Soyad</label>
+ <input id="loginName" placeholder="Adınız soyadınız">
+ <label>Bölge</label>
+ <select id="loginRegion">
+  <option value="">Bölge seçin</option>
+  <option>Ankara</option><option>Marmara</option><option>İzmir</option><option>Diğer</option>
+ </select>
+ <label>Şifre</label>
+ <input id="loginPass" type="password" placeholder="Şifreniz">
+ <button class="full" onclick="login()">Giriş Yap</button>
+ <p id="loginMsg" class="bad"></p>
+</div>
+
+<div id="app" class="hidden">
+<header>
+ <div><div class="logo">PRONET</div><div class="small" id="headUser"></div></div>
+ <button class="secondary" onclick="logout()">Çıkış</button>
+</header>
+<main>
+<nav>
+ <button onclick="showPage('home')">Ana Sayfa</button>
+ <button onclick="showPage('employees')">Personeller</button>
+ <button onclick="showPage('products')">Şirket Stoku</button>
+ <button onclick="showPage('vehicles')">Araç Stokları</button>
+ <button onclick="showPage('shortages')">Eksik Malzemeler</button>
+ <button onclick="showPage('shipments')">Sevk İşlemleri</button>
+ <button onclick="showPage('montage')">Montaj İşlemleri</button>
+ <button onclick="showPage('history')">İşlem Geçmişi</button>
+</nav>
+
+<section id="home">
+ <div class="panel">
+  <h2 id="welcome"></h2>
+  <p id="regionInfo" class="small"></p>
+  <p>PRONET personel ve stok takip sistemi</p>
+ </div>
+ <div class="grid">
+  <div class="card"><div class="small">Personel</div><div class="number" id="countEmployees">0</div></div>
+  <div class="card"><div class="small">Ürün</div><div class="number" id="countProducts">0</div></div>
+  <div class="card"><div class="small">Sevk Bekleyen</div><div class="number" id="countShipments">0</div></div>
+  <div class="card"><div class="small">Montaj Kaydı</div><div class="number" id="countMontages">0</div></div>
+ </div>
+ <div class="panel"><h3>Bekleyen Sevkler</h3><div id="homePending"></div></div>
+</section>
+
+<section id="employees" class="hidden">
+ <h2>Personel Yönetimi</h2>
+ <div id="employeeAdmin">
+  <div class="panel">
+   <h3>Personel Ekle</h3>
+   <label>Ad Soyad</label><input id="empName" placeholder="Personel adı">
+   <label>Bölge</label>
+   <select id="empRegion"><option>Ankara</option><option>Marmara</option><option>İzmir</option><option>Diğer</option></select>
+   <label>Şifre</label><input id="empPass" type="password" placeholder="Personel giriş şifresi">
+   <label>Yetki</label>
+   <select id="empRole"><option value="personel">Normal Personel</option><option value="admin">Yönetici</option></select>
+   <button class="full" onclick="addEmployee()">Personeli Kaydet</button>
+  </div>
+ </div>
+ <div class="panel"><h3>Personel Listesi</h3><div id="employeeList"></div></div>
+</section>
+
+<section id="products" class="hidden">
+ <h2>Şirket Stokları</h2>
+ <div id="productAdmin">
+  <div class="panel">
+   <h3>Ürün Ekle</h3>
+   <label>Ürün adı</label><input id="productName" placeholder="Örn. PIR Dedektör">
+   <label>Şirket stok miktarı</label><input id="productQty" type="number" min="0">
+   <label>Birim</label><select id="productUnit"><option>Adet</option><option>Kutu</option><option>Paket</option><option>Metre</option></select>
+   <label>En yüksek fiyat</label><input id="priceMax" type="number" min="0">
+   <label>İndirimli fiyat</label><input id="priceDiscount" type="number" min="0">
+   <label>En düşük fiyat</label><input id="priceMin" type="number" min="0">
+   <button class="full" onclick="addProduct()">Ürünü Kaydet</button>
+  </div>
+ </div>
+ <div class="panel"><h3>Ürün Listesi</h3><div id="productList"></div></div>
+</section>
+
+<section id="vehicles" class="hidden">
+ <h2>Araç Stokları</h2>
+ <div class="panel">
+  <label>Personel</label><select id="vehicleEmployee" onchange="renderVehicles()"></select>
+  <label>Ürün</label><select id="vehicleProduct"></select>
+  <label>Mevcut miktar</label><input id="vehicleCurrent" type="number" min="0">
+  <label>Hedef miktar</label><input id="vehicleTarget" type="number" min="0">
+  <button class="full" onclick="saveVehicle()">Araç Stoğunu Kaydet</button>
+ </div>
+ <div class="panel"><h3>Araç Stok Listesi</h3><div id="vehicleList"></div></div>
+</section>
+
+<section id="shortages" class="hidden">
+ <h2>Eksik Malzemeler</h2>
+ <div class="panel"><p class="small">Eksik miktar = hedef stok - mevcut stok</p><div id="shortageList"></div></div>
+</section>
+
+<section id="shipments" class="hidden">
+ <h2>Personeller Arası Sevk</h2>
+ <div class="panel">
+  <h3>Yeni Sevk Oluştur</h3>
+  <label>Alıcı personel</label><select id="shipTo"></select>
+  <label>Ürün</label><select id="shipProduct"></select>
+  <label>Miktar</label><input id="shipQty" type="number" min="1">
+  <button class="full" onclick="createShipment()">Sevk Gönder</button>
+ </div>
+ <div class="panel"><h3>Gelen Sevkler</h3><div id="incomingShipments"></div></div>
+ <div class="panel"><h3>Gönderdiğim Sevkler</h3><div id="outgoingShipments"></div></div>
+</section>
+
+<section id="montage" class="hidden">
+ <h2>Montaj İşlemleri</h2>
+ <div class="panel">
+  <h3>Paket Tanımla (Yönetici)</h3>
+  <div id="packageAdmin">
+   <label>Paket adı</label><input id="packageName" placeholder="Örn. Ana Paket">
+   <label>Paket fiyatı</label><input id="packagePrice" type="number" min="0">
+   <label>Paket içeriği</label><div id="packageFields"></div>
+   <button class="secondary full" onclick="addPackageField()">Ürün Satırı Ekle</button>
+   <button class="full" onclick="savePackage()">Paketi Kaydet</button>
+  </div>
+  <div id="packageList"></div>
+ </div>
+ <div class="panel">
+  <h3>Montaj Kaydı Oluştur</h3>
+  <label>Paket</label><select id="montagePackage"></select>
+  <label>Ek ürün</label><select id="montageProduct"></select>
+  <label>Ek ürün miktarı</label><input id="montageExtraQty" type="number" min="0" value="0">
+  <label>Montaj toplam fiyatı</label><input id="montagePrice" type="number" min="0">
+  <button class="full" onclick="createMontage()">Montajı Kaydet</button>
+ </div>
+ <div class="panel"><h3>Montaj Kayıtlarım</h3><div id="montageList"></div></div>
+</section>
+
+<section id="history" class="hidden">
+ <h2>İşlem Geçmişi</h2>
+ <div class="panel"><div id="historyList"></div></div>
+</section>
+</main>
+</div>
+
+<script>
+const DBKEY="pronet_complete_v1";
+let db=JSON.parse(localStorage.getItem(DBKEY)||"null");
+let current=null;
+
+if(!db){
+ db={employees:[],products:[],vehicles:[],shipments:[],packages:[],montages:[],history:[]};
+}
+function save(){localStorage.setItem(DBKEY,JSON.stringify(db))}
+function id(){return Date.now().toString()+Math.random().toString(16).slice(2)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function money(n){return Number(n||0).toLocaleString("tr-TR")+" TL"}
+function log(msg){db.history.unshift({id:id(),region:current.region,user:current.name,msg,date:new Date().toLocaleString("tr-TR")});save()}
+function sameRegion(e){return e.region===current.region}
+function isAdmin(){return current.role==="admin"}
+function employees(){return db.employees.filter(sameRegion)}
+function products(){return db.products.filter(p=>p.region===current.region)}
+function getEmp(x){return db.employees.find(e=>e.id===x)}
+function getProduct(x){return db.products.find(p=>p.id===x)}
+function vehicle(e,p){return db.vehicles.find(v=>v.employee===e&&v.product===p)}
+function firstSetup(){document.getElementById("firstInfo").textContent=db.employees.length?"Hesabınız yönetici tarafından oluşturulmuş olmalı.":"İlk girişte yönetici hesabınız oluşturulur."}
+firstSetup();
+
+function login(){
+ const name=document.getElementById("loginName").value.trim();
+ const region=document.getElementById("loginRegion").value;
+ const pass=document.getElementById("loginPass").value;
+ if(!name||!region||!pass){document.getElementById("loginMsg").textContent="Bütün alanları doldurun.";return}
+ let e=db.employees.find(x=>x.name.toLowerCase()===name.toLowerCase()&&x.region===region);
+ if(!e){
+  if(db.employees.length){document.getElementById("loginMsg").textContent="Personel hesabı bulunamadı. Yöneticiye başvurun.";return}
+  e={id:id(),name,region,password:pass,role:"admin"};
+  db.employees.push(e);save();
+ }else if(e.password!==pass){
+  document.getElementById("loginMsg").textContent="Şifre yanlış.";return;
+ }
+ current=e;
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ document.getElementById("headUser").textContent=e.name+" · "+e.region;
+ document.getElementById("welcome").textContent="Hoş geldin, "+e.name;
+ document.getElementById("regionInfo").textContent=e.region+" bölgesi · "+(isAdmin()?"Yönetici":"Personel");
+ showPage("home");
+}
+function logout(){current=null;document.getElementById("app").classList.add("hidden");document.getElementById("login").classList.remove("hidden")}
+function showPage(p){
+ document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));
+ document.getElementById(p).classList.remove("hidden");
+ renderAll();
+}
+function adminUI(){
+ document.getElementById("employeeAdmin").classList.toggle("hidden",!isAdmin());
+ document.getElementById("productAdmin").classList.toggle("hidden",!isAdmin());
+ document.getElementById("packageAdmin").classList.toggle("hidden",!isAdmin());
+}
+function addEmployee(){
+ if(!isAdmin())return;
+ let name=document.getElementById("empName").value.trim(),region=document.getElementById("empRegion").value,pass=document.getElementById("empPass").value,role=document.getElementById("empRole").value;
+ if(!name||!pass){alert("Ad ve şifre girin.");return}
+ if(db.employees.some(e=>e.name.toLowerCase()===name.toLowerCase()&&e.region===region)){alert("Bu personel zaten kayıtlı.");return}
+ db.employees.push({id:id(),name,region,password:pass,role});
+ log(name+" personel olarak eklendi.");
+ document.getElementById("empName").value="";document.getElementById("empPass").value="";
+ save();renderAll();
+}
+function changeRole(x){
+ if(!isAdmin())return;
+ let e=getEmp(x);if(!e||e.id===current.id)return;
+ e.role=e.role==="admin"?"personel":"admin";
+ log(e.name+" yetkisi değiştirildi.");save();renderAll();
+}
+function deleteEmployee(x){
+ if(!isAdmin()||x===current.id)return;
+ let e=getEmp(x);if(!e||!confirm(e.name+" silinsin mi?"))return;
+ db.employees=db.employees.filter(a=>a.id!==x);
+ db.vehicles=db.vehicles.filter(v=>v.employee!==x);
+ log(e.name+" personel kaydı silindi.");save();renderAll();
+}
+function addProduct(){
+ if(!isAdmin())return;
+ let name=document.getElementById("productName").value.trim(),qty=Number(document.getElementById("productQty").value);
+ if(!name||!Number.isInteger(qty)||qty<0){alert("Ürün adı ve geçerli stok miktarı girin.");return}
+ db.products.push({id:id(),name,qty,unit:document.getElementById("productUnit").value,region:current.region,max:Number(document.getElementById("priceMax").value)||0,discount:Number(document.getElementById("priceDiscount").value)||0,min:Number(document.getElementById("priceMin").value)||0});
+ log(name+" şirket stoklarına eklendi.");save();renderAll();
+}
+function deleteProduct(x){
+ if(!isAdmin())return;
+ let p=getProduct(x);if(!p||!confirm(p.name+" silinsin mi?"))return;
+ db.products=db.products.filter(a=>a.id!==x);
+ db.vehicles=db.vehicles.filter(v=>v.product!==x);
+ log(p.name+" ürün kaydı silindi.");save();renderAll();
+}
+function saveVehicle(){
+ let emp=document.getElementById("vehicleEmployee").value,p=document.getElementById("vehicleProduct").value;
+ let c=Number(document.getElementById("vehicleCurrent").value),t=Number(document.getElementById("vehicleTarget").value);
+ if(!emp||!p||!Number.isInteger(c)||!Number.isInteger(t)||c<0||t<0){alert("Bilgileri kontrol edin.");return}
+ if(!isAdmin()&&emp!==current.id){alert("Sadece kendi araç stoğunuzu düzenleyebilirsiniz.");return}
+ let v=vehicle(emp,p);
+ if(v){v.current=c;v.target=t}else db.vehicles.push({id:id(),employee:emp,product:p,current:c,target:t,region:current.region});
+ log((getEmp(emp)?.name||"Personel")+" araç stoku güncellendi.");save();renderAll();
+}
+function renderVehicles(){
+ let emp=document.getElementById("vehicleEmployee").value;
+ let list=db.vehicles.filter(v=>v.employee===emp&&v.region===current.region);
+ document.getElementById("vehicleList").innerHTML=list.map(v=>{
+  let p=getProduct(v.product);return `<div class="item"><b>${esc(p?.name||"Silinmiş ürün")}</b><p>Mevcut: ${v.current} · Hedef: ${v.target}</p><p class="${v.current<v.target?"bad":"good"}">Eksik: ${Math.max(0,v.target-v.current)}</p></div>`;
+ }).join("")||"Araç stok kaydı bulunamadı.";
+}
+function createShipment(){
+ let to=document.getElementById("shipTo").value,p=document.getElementById("shipProduct").value,q=Number(document.getElementById("shipQty").value);
+ if(!to||!p||!Number.isInteger(q)||q<1||to===current.id){alert("Sevk bilgilerini kontrol edin.");return}
+ let v=vehicle(current.id,p);
+ if(!v||v.current<q){alert("Araç stoğunuzda yeterli ürün yok.");return}
+ db.shipments.push({id:id(),from:current.id,to,product:p,qty:q,region:current.region,status:"pending",date:new Date().toLocaleString("tr-TR")});
+ log(getEmp(to)?.name+" personeline "+q+" adet sevk gönderildi. Onay bekliyor.");
+ save();renderAll();
+}
+function approveShipment(x){
+ let s=db.shipments.find(a=>a.id===x);
+ if(!s||s.status!=="pending"||s.to!==current.id)return;
+ let sender=vehicle(s.from,s.product);
+ if(!sender||sender.current<s.qty){alert("Gönderenin araç stoğu yetersiz. Yönetici kontrol etmeli.");return}
+ let receiver=vehicle(s.to,s.product);
+ sender.current-=s.qty;
+ if(receiver)receiver.current+=s.qty;
+ else db.vehicles.push({id:id(),employee:s.to,product:s.product,current:s.qty,target:0,region:s.region});
+ s.status="approved";s.approvedAt=new Date().toLocaleString("tr-TR");
+ log("Sevk teslim alındı: "+s.qty+" adet "+(getProduct(s.product)?.name||"ürün"));
+ save();renderAll();
+}
+function addPackageField(){
+ let box=document.getElementById("packageFields"),div=document.createElement("div");
+ div.className="item";
+ div.innerHTML='<select class="pkgProduct"></select><input class="pkgQty" type="number" min="1" value="1" placeholder="Miktar">';
+ box.appendChild(div);
+ fillProductSelect(div.querySelector("select"));
+}
+function fillProductSelect(el){
+ el.innerHTML=products().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+}
+function savePackage(){
+ if(!isAdmin())return;
+ let name=document.getElementById("packageName").value.trim(),price=Number(document.getElementById("packagePrice").value);
+ let items=[...document.querySelectorAll("#packageFields .item")].map(d=>({product:d.querySelector("select").value,qty:Number(d.querySelector("input").value)}));
+ if(!name||!items.length||items.some(i=>!i.product||!Number.isInteger(i.qty)||i.qty<1)){alert("Paket adı ve ürünlerini girin.");return}
+ db.packages.push({id:id(),name,price,region:current.region,items});
+ log(name+" paketi oluşturuldu.");save();renderAll();
+ document.getElementById("packageName").value="";document.getElementById("packageFields").innerHTML="";
+}
+function createMontage(){
+ let pkg=document.getElementById("montagePackage").value,extra=document.getElementById("montageProduct").value,qty=Number(document.getElementById("montageExtraQty").value),price=Number(document.getElementById("montagePrice").value);
+ let pack=db.packages.find(p=>p.id===pkg&&p.region===current.region);
+ if(!pack){alert("Paket seçin.");return}
+ let needs=pack.items.map(i=>({product:i.product,qty:i.qty}));
+ if(extra&&qty>0)needs.push({product:extra,qty});
+ for(let n of needs){let v=vehicle(current.id,n.product);if(!v||v.current<n.qty){alert((getProduct(n.product)?.name||"Ürün")+" araç stoğunda yetersiz.");return}}
+ needs.forEach(n=>vehicle(current.id,n.product).current-=n.qty);
+ db.montages.unshift({id:id(),employee:current.id,region:current.region,package:pack.name,price,date:new Date().toLocaleString("tr-TR"),items:needs});
+ log(pack.name+" montajı kaydedildi.");
+ save();renderAll();
+}
+function renderAll(){
+ if(!current)return;
+ adminUI();
+ let es=employees(),ps=products();
+ document.getElementById("countEmployees").textContent=es.length;
+ document.getElementById("countProducts").textContent=ps.length;
+ document.getElementById("countShipments").textContent=db.shipments.filter(s=>s.region===current.region&&s.status==="pending").length;
+ document.getElementById("countMontages").textContent=db.montages.filter(m=>m.region===current.region).length;
+ document.getElementById("employeeList").innerHTML=es.map(e=>`<div class="item"><b>${esc(e.name)}</b><p>${esc(e.region)} · ${e.role==="admin"?"Yönetici":"Personel"}</p>${isAdmin()&&e.id!==current.id?`<button class="secondary" onclick="changeRole('${e.id}')">Yetki Değiştir</button><button class="danger" onclick="deleteEmployee('${e.id}')">Sil</button>`:""}</div>`).join("")||"Personel yok.";
+ document.getElementById("productList").innerHTML=ps.map(p=>`<div class="item"><b>${esc(p.name)}</b><p>Şirket stoku: ${p.qty} ${esc(p.unit)}</p><p class="small">En yüksek: ${money(p.max)} · İndirimli: ${money(p.discount)} · En düşük: ${money(p.min)}</p>${isAdmin()?`<button class="danger" onclick="deleteProduct('${p.id}')">Ürünü Sil</button>`:""}</div>`).join("")||"Ürün yok.";
+ let ev=document.getElementById("vehicleEmployee"),old=ev.value;
+ ev.innerHTML=(isAdmin()?es:es.filter(e=>e.id===current.id)).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
+ if([...ev.options].some(o=>o.value===old))ev.value=old;
+ document.getElementById("vehicleProduct").innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ renderVehicles();
+ document.getElementById("shortageList").innerHTML=db.vehicles.filter(v=>v.region===current.region&&(isAdmin()||v.employee===current.id)&&v.current<v.target).map(v=>`<div class="item"><b>${esc(getProduct(v.product)?.name||"Ürün")}</b><p>${esc(getEmp(v.employee)?.name||"Personel")}</p><p class="bad">Eksik miktar: ${v.target-v.current}</p><button onclick="receiveStock('${v.id}')">Teslim Al</button></div>`).join("")||"Eksik malzeme bulunmuyor.";
+ let others=es.filter(e=>e.id!==current.id);
+ document.getElementById("shipTo").innerHTML=others.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("");
+ document.getElementById("shipProduct").innerHTML=ps.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+ document.getElementtById("incomingShipme nts").innerHTML=db.shipments.filter(s=> s.to===current.id&&s.region===current.r egion).map(s=>shipmentHTML(s, true)).joi n("")||"Gelen sevk yok.";
+
+document.getElementById("outgoingShipme nts").innerHTML=db.shipments.filter(s=> s.from===current.id&&s.region===current region).map(s=>shipmentHTML(s,false)). join("")||"Gönderilen sevk yok.";
+
+document.getElementById("homePending"). innerHTML=db.shipments.filter(s=>s.to== =current.id&&s.status==="pending").map( s=>shipmentHTML(s,true)).join("")||"Bek leyen sevk yok.";
+
+document.getElementById("packageList"). innerHTML=db.packages.filter(p=>p.regio n===current.region).map(p=>'<div class="item"><b>${esc(p.name)}</b> $ {money(p.price)}<p>$ {p.items.map(i=>esc(getProduct(i.produc t)?.name||"Ürün")+" x "+i.qty).join(", ")}</p></div>`).join("")||"Paket tanımlanmamış.";
+
+let packs-db.packages.filter(p=>p.region=== current.region);
+
+document.getElementById("montagePackage ").innerHTML=packs.map(p=>`<option value="${p.id}">${esc(p.name)} $ {money(p.price)}</option>`).join("");
+
+document.getElementById("montageProduct ").innerHTML='<option value="">Ek ürün yok</option>'+ps.map(p=> '<option value="${p.id}">${esc(p.name)}</option>`).join("");
+
+document.getElementById("montageList"). innerHTML=db.montages.filter(m=>m.regio n===current.region&&(isAdmin()|| m.employee===current.id)).map(m=>`<div class="item"><b>${esc(m.package)}</b><p>$ {esc(getEmp(m.employee)?.name || "Persone 1")} ${money(m.price)}</p><p>$ {m.items.map(i=>esc(getProduct(i.produc t)?.name||"Ürün")+" x "+i.qty).join(", ")}</p><span class="small">$ {esc(m.date)}</span></div>').join("")||"Montaj kaydı yok.";
+
+document.getElementById("historyList"). innerHTML=db.history.filter(h=>h.region ===current.region&&(isAdmin()|| h.user===current.name)).map(h=>'<div class="item"><b>${esc(h.msg)}</b><p class="small">${esc(h.user)}$ {esc(h.date)}</p></div>').join("")||"Geçmiş kaydı yok.";
+
+} function shipmentHTML(s, incoming) { let status=s.status==="pending"?"Onay bekliyor":"Teslim alındı"; return `<div class="item"><b>$ {esc(getProduct(s.product)?.name||"Ürün ")} x ${s.qty}</b><p>$ {incoming?"Gönderen: "+esc(getEmp(s.from)?.name||"Personel") : "Alıcı: "+esc(getEmp(s.to)?.name || "Personel")} </p><p class="$ {s.status==="pending"?"bad":"good"}">$ {status}</p>$
+{incoming&&s.status==="pending"? `<button onclick="approveShipment('$ {s.id}')">Teslim Aldım</button>`:""} <p class="small">${esc(s.date)}</p></div>';
+
+} function receiveStock(x) {
+
+let
+
+v=db.vehicles.find(a=>a.id===x);if(! v)return;
+
+let amount=Number(prompt("Teslim alınan miktar:", String(v.target-v.current))); if(!Number.is Integer(amount) || amount<1) return;
+
+v.current+=amount; log((getProduct(v.pro duct)?.name || "Ürün")+" teslim alındı: "+amount); save(); renderAll();
+
+}
+
+function renderAll0nPage() { renderAll()} showPageAfterLogin();
+
+function showPageAfterLogin(){}
+
+</script>
+
+</body>
+
+</html>
